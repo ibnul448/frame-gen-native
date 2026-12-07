@@ -1,0 +1,24 @@
+name: Build FrameGen Native (Zygisk)
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ambil zygisk.hpp resmi
+        run: curl -fsSL -o native/src/zygisk.hpp https://raw.githubusercontent.com/topjohnwu/zygisk-module-sample/master/module/jni/zygisk.hpp
+      - name: Build arm64
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          CXX="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++"
+          mkdir -p module/zygisk
+          "$CXX" -shared -fPIC -std=c++17 -O2 -static-libstdc++ \
+            -o module/zygisk/arm64-v8a.so native/src/*.cpp -llog -lEGL -lGLESv3 -ldl
+      - name: Zip modul
+        run: cd module && zip -r ../FrameGen_Native_Zygisk.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrameGen-Native-Module
+          path: FrameGen_Native_Zygisk.zip
