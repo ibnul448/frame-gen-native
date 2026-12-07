@@ -1,0 +1,14 @@
+#!/system/bin/sh
+M=/data/adb/modules/framegen_native
+case "$1" in
+  add)
+    [ -z "$2" ] && { echo "pakai: framegen-native add <paket> [ringan|seimbang|kualitas]"; exit 1; }
+    grep -v "^$2=" $M/games.conf > $M/games.tmp; echo "$2=${3:-seimbang}" >> $M/games.tmp; mv $M/games.tmp $M/games.conf
+    echo "ditambahkan: $2 = ${3:-seimbang} (restart game)" ;;
+  mult)
+    [ -z "$2" ] && { echo "pakai: framegen-native mult 2|4|6|8"; exit 1; }
+    sed -i "s/^mult=.*/mult=$2/" $M/config.txt; echo "mult=$2 (restart game)" ;;
+  list) grep -v '^#' $M/games.conf ;;
+  status) cat $M/config.txt; for d in /data/data/*/cache/fg_stats.txt; do [ -f "$d" ] && echo "[$(echo $d | cut -d/ -f4)] $(cat $d)"; done ;;
+  *) echo "framegen-native add|mult|list|status" ;;
+esac

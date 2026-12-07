@@ -1,0 +1,6 @@
+id=framegen_native
+name=FrameGen Native (Zygisk, GLES)
+version=v1.0
+versionCode=1
+author=user
+description=Frame generation di dalam proses game (hook eglSwapBuffers, tanpa capture/overlay). Pengali 2x-8x, profil per game. Action = ON/OFF. Hanya arm64 + game OpenGL ES 3.
